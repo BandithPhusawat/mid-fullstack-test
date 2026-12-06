@@ -17,7 +17,7 @@ export function parseEventForm(formData: FormData): ParseResult {
     if (name.length < 1 || name.length > 200) errors.name = "กรุณากรอกชื่อ (ไม่เกิน 200 ตัวอักษร)";
     if (description.length > 5000) errors.description = "รายละเอียดยาวเกิน 5,000 ตัวอักษร";
     if (location.length < 1) errors.location = "กรุณากรอกสถานที่";
-    if (location.length >= 200) errors.location = "กรุณากรอกสถานที่ (ไม่เกิน 200 ตัวอักษร)";
+    if (location.length > 200) errors.location = "กรุณากรอกสถานที่ (ไม่เกิน 200 ตัวอักษร)";
     if (!startsAt) errors.startsAt = "กรุณาระบุวันเวลาเริ่ม";
     if (!endsAt) errors.endsAt = "กรุณาระบุวันเวลาสิ้นสุด";
     if (startsAt && endsAt && endsAt <= startsAt) errors.endsAt = "เวลาสิ้นสุดต้องหลังเวลาเริ่ม";

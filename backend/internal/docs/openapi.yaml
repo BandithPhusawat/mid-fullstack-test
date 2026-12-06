@@ -259,7 +259,7 @@ paths:
       - $ref: "#/components/parameters/ID"
     post:
       tags: [Bookings]
-      summary: ยกเลิกการจองของฉัน (คืนที่นั่ง)
+      summary: ยกเลิกการจองของฉัน (คืนที่นั่ง) ได้เฉพาะก่อนอีเวนต์เริ่ม
       responses:
         "200":
           description: OK
@@ -273,7 +273,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "409":
-          description: "`ALREADY_CANCELLED`"
+          description: "`ALREADY_CANCELLED` (ยกเลิกไปแล้ว) | `EVENT_STARTED` (อีเวนต์เริ่มแล้ว ยกเลิกไม่ได้)"
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }

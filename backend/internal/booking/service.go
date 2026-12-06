@@ -15,6 +15,7 @@ var (
 	ErrBookingNotFound  = httpx.NewError(http.StatusNotFound, "NOT_FOUND", "ไม่พบการจอง")
 	ErrAlreadyCancelled = httpx.NewError(http.StatusConflict, "ALREADY_CANCELLED", "การจองนี้ถูกยกเลิกไปแล้ว")
 	ErrEventStarted     = httpx.NewError(http.StatusConflict, "EVENT_STARTED", "อีเวนต์นี้เริ่มไปแล้ว ไม่สามารถจองได้")
+	ErrCancelTooLate    = httpx.NewError(http.StatusConflict, "EVENT_STARTED", "อีเวนต์นี้เริ่มไปแล้ว ไม่สามารถยกเลิกการจองได้")
 )
 
 func errLimitExceeded(held int) *httpx.Error {
@@ -33,7 +34,7 @@ func errSoldOut(available int) *httpx.Error {
 type BookingRepository interface {
 	Create(ctx context.Context, userID, eventID int64, qty int, check func(seatState) error) (Booking, error)
 	ListByUser(ctx context.Context, userID int64) ([]Booking, error)
-	Cancel(ctx context.Context, userID, bookingID int64) (Booking, error)
+	Cancel(ctx context.Context, userID, bookingID int64, check func(startsAt time.Time) error) (Booking, error)
 }
 
 type Service struct {
@@ -81,7 +82,9 @@ func (s *Service) ListMine(ctx context.Context, userID int64) ([]Booking, error)
 }
 
 func (s *Service) Cancel(ctx context.Context, userID, bookingID int64) (Booking, error) {
-	b, err := s.bookings.Cancel(ctx, userID, bookingID)
+	b, err := s.bookings.Cancel(ctx, userID, bookingID, func(startsAt time.Time) error {
+		return checkCancellable(startsAt, s.now())
+	})
 	switch {
 	case errors.Is(err, errBookingNotFound):
 		return Booking{}, ErrBookingNotFound
@@ -89,4 +92,12 @@ func (s *Service) Cancel(ctx context.Context, userID, bookingID int64) (Booking,
 		return Booking{}, ErrAlreadyCancelled
 	}
 	return b, err
+}
+
+// ยกเลิกได้เฉพาะก่อนอีเวนต์เริ่ม: หลังเริ่มแล้วที่นั่งที่คืนมาก็ไม่มีใครจองได้ และกันการยกเลิกหลังเข้างานไปแล้ว
+func checkCancellable(startsAt, now time.Time) error {
+	if !now.Before(startsAt) {
+		return ErrCancelTooLate
+	}
+	return nil
 }

@@ -3,6 +3,7 @@ package booking
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -108,32 +109,44 @@ func (r *Repository) ListByUser(ctx context.Context, userID int64) ([]Booking, e
 	})
 }
 
-func (r *Repository) Cancel(ctx context.Context, userID, bookingID int64) (Booking, error) {
+func (r *Repository) Cancel(ctx context.Context, userID, bookingID int64,
+	check func(startsAt time.Time) error) (Booking, error) {
+
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return Booking{}, err
 	}
 	defer tx.Rollback(ctx)
 
-	var eventID int64
-	var qty int
+	var (
+		eventID  int64
+		qty      int
+		status   Status
+		startsAt time.Time
+	)
+	// WHERE user_id = $2: booking ของคนอื่นจะ "ไม่พบ" (404) ไม่บอกว่ามีอยู่จริง (กัน IDOR)
 	err = tx.QueryRow(ctx, `
-		UPDATE bookings SET status = 'cancelled', cancelled_at = now()
-		WHERE id = $1 AND user_id = $2 AND status = 'active'
-		RETURNING event_id, quantity`, bookingID, userID).Scan(&eventID, &qty)
+		SELECT b.event_id, b.quantity, b.status, e.starts_at
+		FROM bookings b
+		JOIN events e ON e.id = b.event_id
+		WHERE b.id = $1 AND b.user_id = $2
+		FOR UPDATE OF b`, bookingID, userID).Scan(&eventID, &qty, &status, &startsAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		var exists bool
-		if err := tx.QueryRow(ctx,
-			`SELECT EXISTS (SELECT 1 FROM bookings WHERE id = $1 AND user_id = $2)`,
-			bookingID, userID).Scan(&exists); err != nil {
-			return Booking{}, err
-		}
-		if exists {
-			return Booking{}, errAlreadyCancelled
-		}
 		return Booking{}, errBookingNotFound
 	}
 	if err != nil {
+		return Booking{}, err
+	}
+	if status == StatusCancelled {
+		return Booking{}, errAlreadyCancelled
+	}
+	if err := check(startsAt); err != nil {
+		return Booking{}, err
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE bookings SET status = 'cancelled', cancelled_at = now()
+		WHERE id = $1`, bookingID); err != nil {
 		return Booking{}, err
 	}
 
