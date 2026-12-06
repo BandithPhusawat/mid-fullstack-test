@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { requireAdmin } from "@/lib/api/auth";
 import { createEvent, updateEvent, deleteEvent } from "@/lib/api/event";
-import { ApiRequestError } from "@/lib/api/client";
+import { ApiRequestError, toErrorState } from "@/lib/api/client";
 import { parseEventForm } from "@/lib/validation/events";
 
 import type { ActionState } from "@/lib/action-state";
@@ -20,9 +20,10 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
     try {
         await createEvent(parsed.data);
     } catch (err) {
-        if (err instanceof ApiRequestError) return { status: "error", message: err.message };
+        if (err instanceof ApiRequestError) return toErrorState(err);
         throw err;
     }
+
 
     redirect("/admin/events");
 }
@@ -42,7 +43,7 @@ export async function updateEventAction(
     try {
         await updateEvent(eventId, parsed.data);
     } catch (err) {
-        if (err instanceof ApiRequestError) return { status: "error", message: err.message };
+        if (err instanceof ApiRequestError) return toErrorState(err);
         throw err;
     }
 
@@ -59,7 +60,7 @@ export async function deleteEventAction(
     try {
         await deleteEvent(eventId);
     } catch (err) {
-        if (err instanceof ApiRequestError) return { status: "error", message: err.message };
+        if (err instanceof ApiRequestError) return toErrorState(err);
         throw err;
     }
 

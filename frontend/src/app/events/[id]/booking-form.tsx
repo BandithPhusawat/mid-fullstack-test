@@ -53,7 +53,7 @@ export function BookingForm(props: BookingFormProps) {
           {state.status === "success" && (
             <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
               {state.message}{" "}
-              <Link href="my-bookings" className="font-medium underline">
+              <Link href="/my-bookings" className="font-medium underline">
                 การจองของฉัน
               </Link>
             </p>

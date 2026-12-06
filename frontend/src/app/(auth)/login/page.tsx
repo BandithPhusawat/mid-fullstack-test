@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-sm space-y-6 rounded-xl border border-gray-200 bg-white p-6">
+    <div className="mx-auto max-w-md space-y-6 rounded-xl border border-gray-200 bg-white p-6">
       <h1 className="text-2xl font-bold">เข้าสู่ระบบ</h1>
       <LoginForm next={typeof next === "string" ? next : undefined} />
       <p className="text-center text-sm text-gray-600">

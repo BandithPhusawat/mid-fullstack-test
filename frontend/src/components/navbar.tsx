@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/api/auth";
-import { buttonStyles } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const linkClass = "text-gray-700 hover:text-indigo-600";
+import { NavLink } from "./nav-link";
+import { logoutAction } from "@/app/(auth)/actions";
+import { LogoutButton } from "./loggout-button";
 
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -16,23 +16,14 @@ export async function Navbar() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <Link href="/events" className={linkClass}>
-            อีเวนต์
-          </Link>
+          <NavLink href="/events">อีเวนต์</NavLink>
 
           {user ? (
             <>
-              <Link href="/my-bookings" className={linkClass}>
-                การจองของฉัน
-              </Link>
+              <NavLink href="/my-bookings">การจองของฉัน</NavLink>
 
               {user.role === "admin" && (
-                <Link
-                  href="/admin/events"
-                  className={buttonStyles({ variant: "secondary", size: "sm" })}
-                >
-                  จัดการอีเวนต์
-                </Link>
+                <NavLink href="/admin/events">จัดการอีเวนต์</NavLink>
               )}
 
               {/* mobile size */}
@@ -40,21 +31,14 @@ export async function Navbar() {
                 สวัสดี, {user.firstName}
               </span>
 
-              <button
-                type="button"
-                className="text-gray-500 hover:text-red-600 cursor-pointer"
-              >
-                ออกจากระบบ
-              </button>
+              <form action={logoutAction}>
+                <LogoutButton />
+              </form>
             </>
           ) : (
             <>
-              <Link href="/login" className={linkClass}>
-                เข้าสู่ระบบ
-              </Link>
-              <Link href="/register" className={buttonStyles({ size: "sm" })}>
-                สมัครสมาชิก
-              </Link>
+              <NavLink href="/login">เข้าสู่ระบบ</NavLink>
+              <NavLink href="/register">สมัครสมาชิก</NavLink>
             </>
           )}
         </div>

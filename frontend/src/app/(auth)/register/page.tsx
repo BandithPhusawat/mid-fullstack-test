@@ -1,57 +1,27 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/api/auth";
+import { RegisterForm } from "./register-form";
 
-import { startTransition, useActionState, type SubmitEvent } from "react";
-import { registerAction } from "../actions";
-import { idleState } from "@/lib/action-state";
-import { FormField } from "@/components/ui/form-field";
-import { Button } from "@/components/ui/button";
-import { Alert } from "@/components/ui/alert";
+export const metadata: Metadata = { title: "สมัครสมาชิก" };
 
-export default function RegisterForm({ next }: { next?: string }) {
-  const [state, formAction, isPending] = useActionState(
-    registerAction,
-    idleState,
-  );
-  const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
-
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    startTransition(() => formAction(formData));
-  }
+export default async function RegisterPage() {
+  if (await getCurrentUser()) redirect("/events");
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {state.status === "error" && !state.fieldErrors && (
-        <Alert type="error">{state.message}</Alert>
-      )}
-      {next && <input type="hidden" name="next" value={next} />}
-
-      <FormField
-        label="อีเมล"
-        name="email"
-        type="email"
-        autoComplete="email"
-        error={errors.email}
-        required
-      />
-      <FormField
-        label="รหัสผ่าน"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        error={errors.password}
-        required
-      />
-
-      <Button
-        type="submit"
-        className="w-full"
-        isLoading={isPending}
-        loadingText="กำลังเข้าสู่ระบบ..."
-      >
-        เข้าสู่ระบบ
-      </Button>
-    </form>
+    <div className="mx-auto max-w-md space-y-6 rounded-xl border border-gray-200 bg-white p-6">
+      <h1 className="text-2xl font-bold">สมัครสมาชิก</h1>
+      <RegisterForm />
+      <p className="text-center text-sm text-gray-600">
+        มีบัญชีอยู่แล้ว?{" "}
+        <Link
+          href="/login"
+          className="font-medium text-indigo-600 hover:underline"
+        >
+          เข้าสู่ระบบ
+        </Link>
+      </p>
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { login, logout, register } from "@/lib/api/auth";
-import { ApiRequestError } from "@/lib/api/client";
+import { ApiRequestError, toErrorState } from "@/lib/api/client";
 import { parseLoginForm, parseRegisterForm } from "@/lib/validation/auth";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import type { ActionState } from "@/lib/action-state";
@@ -14,7 +14,7 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
     try {
         await login(parsed.data);
     } catch (err) {
-        if (err instanceof ApiRequestError) return { status: "error", message: err.message };
+        if (err instanceof ApiRequestError) return toErrorState(err);
         throw err;
     }
 

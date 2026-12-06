@@ -9,9 +9,15 @@ import { DeleteButton } from "./delete-button";
 
 export const metadata: Metadata = { title: "จัดการอีเวนต์" };
 
-export default async function AdminEventsPage() {
+export default async function AdminEventsPage({
+  searchParams,
+}: PageProps<"/admin/events">) {
   await requireAdmin();
-  const { items } = await getEvents({ limit: 100 });
+  const { cursor } = await searchParams;
+  const { items, nextCursor } = await getEvents({
+    limit: 20,
+    cursor: typeof cursor === "string" ? cursor : undefined,
+  });
 
   return (
     <div className="space-y-4">
@@ -79,6 +85,26 @@ export default async function AdminEventsPage() {
           </table>
         </div>
       )}
+      <nav className="flex justify-between">
+        {cursor ? (
+          <Link
+            href="/admin/events"
+            className="text-sm text-indigo-600 hover:underline"
+          >
+            ← กลับหน้าแรก
+          </Link>
+        ) : (
+          <span />
+        )}
+        {nextCursor && (
+          <Link
+            href={`/admin/events?cursor=${encodeURIComponent(nextCursor)}`}
+            className={buttonStyles({ variant: "secondary", size: "sm" })}
+          >
+            ถัดไป →
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }
