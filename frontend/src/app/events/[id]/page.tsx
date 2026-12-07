@@ -20,7 +20,7 @@ export default async function EventDetailPage({
   if (!event) notFound();
 
   const isSoldOut = event.availableSeats === 0;
-  const isPast = new Date(event.startsAt) < new Date();
+  const hasStarted = new Date(event.startsAt) < new Date();
   const bookedSeats = event.totalSeats - event.availableSeats;
 
   return (
@@ -66,9 +66,9 @@ export default async function EventDetailPage({
             </div>
           </div>
 
-          {isPast ? (
+          {hasStarted ? (
             <p className="rounded-lg bg-gray-100 p-3 text-center text-sm text-gray-600">
-              อีเวนต์นี้จบไปแล้ว
+              อีเวนต์นี้เริ่มไปแล้ว
             </p>
           ) : isSoldOut ? (
             <p className="rounded-lg bg-red-50 p-3 text-center text-sm font-medium text-red-700">

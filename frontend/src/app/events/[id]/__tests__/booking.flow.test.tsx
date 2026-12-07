@@ -72,9 +72,9 @@ describe("หน้ารายละเอียดอีเวนต์", () =
   });
 
   it("อีเวนต์เริ่มไปแล้ว → จองไม่ได้", async () => {
-    mocked.getEventById.mockResolvedValue(makeEvent({ startsAt: inDays(-1), endsAt: inDays(-0.9) }));
+    mocked.getEventById.mockResolvedValue(makeEvent({ startsAt: inDays(-1), endsAt: inDays(1) }));
     await renderDetail();
-    expect(screen.getByText("อีเวนต์นี้จบไปแล้ว")).toBeInTheDocument();
+    expect(screen.getByText("อีเวนต์นี้เริ่มไปแล้ว")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "จองที่นั่ง" })).not.toBeInTheDocument();
   });
 
