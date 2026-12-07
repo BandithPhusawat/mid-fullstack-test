@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Mid-Level Full-Stack Developer — Take-Home Assignment
 
 ## ระบบจองตั๋วอีเวนต์ (Event Ticket Booking)
