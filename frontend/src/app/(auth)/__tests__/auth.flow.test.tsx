@@ -1,5 +1,5 @@
 // Flow test: real forms and server actions; only the API layer is mocked.
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { loginAction, logoutAction, registerAction } from "@/app/(auth)/actions";
 import { LoginForm } from "@/app/(auth)/login/login-form";
@@ -108,7 +108,8 @@ describe("เข้าสู่ระบบ", () => {
 
   it("หน้า login ส่ง ?next= ต่อให้ฟอร์ม", async () => {
     mocked.getCurrentUser.mockResolvedValue(null);
-    const { container } = render(await LoginPage(pageProps({ searchParams: { next: "/admin/events" } })));
+    const page = await LoginPage(pageProps({ searchParams: { next: "/admin/events" } }));
+    const { container } = await act(async () => render(page));
     expect(container.querySelector('input[name="next"]')).toHaveValue("/admin/events");
   });
 

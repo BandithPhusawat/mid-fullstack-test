@@ -1,10 +1,12 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import type { ApiError } from "@/types/api";
 import type { ActionState } from "@/lib/action-state";
 import { AUTH_COOKIE } from "@/lib/constants";
 
-const API_URL = process.env.API_URL ?? "http://localhost";
+// strip trailing slash: service binding on Vercel may end with "/"
+const API_URL = (process.env.API_URL ?? "http://localhost").replace(/\/+$/, "");
 
 export class ApiRequestError extends Error {
     readonly status: number;
@@ -31,6 +33,7 @@ export function toErrorState(err: ApiRequestError): ActionState {
 }
 
 export async function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
+    await io(); // ข้อมูลต้องสดเสมอ → รอ request จริง ไม่ทำตอน prerender
     const token = (await cookies()).get(AUTH_COOKIE)?.value;
 
     const headers = new Headers(init.headers);

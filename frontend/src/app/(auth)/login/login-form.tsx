@@ -1,11 +1,19 @@
 "use client";
 
-import { startTransition, useActionState, type SubmitEvent } from "react";
+import { startTransition, use, useActionState, type SubmitEvent } from "react";
 import { loginAction } from "../actions";
 import { idleState } from "@/lib/action-state";
 import { FormField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
+
+type SearchParams = Promise<{ next?: string | string[] }>;
+
+// อ่าน ?next= ข้างใน <Suspense> เพื่อให้ส่วนอื่นของหน้า prefetch ได้
+export function LoginFormWithNext({ searchParams }: { searchParams: SearchParams }) {
+  const { next } = use(searchParams);
+  return <LoginForm next={typeof next === "string" ? next : undefined} />;
+}
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, isPending] = useActionState(loginAction, idleState);
